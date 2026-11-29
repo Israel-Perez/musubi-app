@@ -313,6 +313,50 @@ void main() {
       expect(message.senderId, 'u2');
     });
 
+    test('entrega changed de pedidos y apartados (SCRUM-130)', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      const rs = SignalRChatRealtime.recordSeparator;
+      final order = jsonEncode({
+        'type': 1,
+        'target': 'changed',
+        'arguments': [
+          {'type': 'order', 'id': 'o1', 'conversationId': 'c1'},
+        ],
+      });
+      final reservation = jsonEncode({
+        'type': 1,
+        'target': 'changed',
+        'arguments': [
+          {'type': 'reservation', 'id': 'r1', 'conversationId': null},
+        ],
+      });
+      server.listen((request) async {
+        final socket = await WebSocketTransformer.upgrade(request);
+        var greeted = false;
+        socket.listen((_) {
+          if (greeted) return;
+          greeted = true;
+          socket
+            ..add('{}$rs')
+            ..add('$order$rs$reservation$rs');
+        });
+      });
+      final realtime = SignalRChatRealtime(
+        apiBaseUrl: Uri.parse('http://127.0.0.1:${server.port}'),
+        readToken: () async => 'tok-123',
+      );
+      addTearDown(realtime.stop);
+
+      final changes = realtime.changes.take(2).toList();
+      realtime.start();
+
+      expect(await changes.timeout(const Duration(seconds: 5)), [
+        (type: 'order', id: 'o1', conversationId: 'c1'),
+        (type: 'reservation', id: 'r1', conversationId: null),
+      ]);
+    });
+
     test('entrega typing y conversationRead y manda Typing sin respuesta '
         '(HU-65)', () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

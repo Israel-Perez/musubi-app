@@ -40,6 +40,7 @@ class SignalRChatRealtime implements ChatRealtime {
   final _agreements = StreamController<String>.broadcast();
   final _typing = StreamController<TypingSignal>.broadcast();
   final _reads = StreamController<ReadSignal>.broadcast();
+  final _changes = StreamController<LiveChange>.broadcast();
 
   WebSocket? _socket;
   Timer? _ping;
@@ -67,6 +68,9 @@ class SignalRChatRealtime implements ChatRealtime {
 
   @override
   Stream<ReadSignal> get reads => _reads.stream;
+
+  @override
+  Stream<LiveChange> get changes => _changes.stream;
 
   /// Una invocacion sin respuesta (sin `invocationId`) del metodo `Typing`.
   @override
@@ -144,6 +148,20 @@ class SignalRChatRealtime implements ChatRealtime {
         }:
           _attempt = 0;
           _messages.add(messageFromJson(message));
+        case {
+          'type': 1,
+          'target': 'changed',
+          'arguments': [
+            {'type': final String type, 'id': final String id} && final change,
+            ...,
+          ],
+        }:
+          _attempt = 0;
+          _changes.add((
+            type: type,
+            id: id,
+            conversationId: change['conversationId'] as String?,
+          ));
         case {
           'type': 1,
           'target': 'agreementChanged',

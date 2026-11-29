@@ -161,7 +161,15 @@ class FakeChatRealtime implements ChatRealtime {
   final _agreements = StreamController<String>.broadcast();
   final _typing = StreamController<TypingSignal>.broadcast();
   final _reads = StreamController<ReadSignal>.broadcast();
+  final _changes = StreamController<LiveChange>.broadcast();
   int starts = 0;
+
+  /// SCRUM-130: un pedido o un apartado cambio.
+  void changed(String type, String id, {String? conversationId}) =>
+      _changes.add((type: type, id: id, conversationId: conversationId));
+
+  @override
+  Stream<LiveChange> get changes => _changes.stream;
 
   /// HU-65: a que conversaciones se aviso "escribiendo…".
   final List<String> typed = [];
