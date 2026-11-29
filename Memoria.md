@@ -1,5 +1,10 @@
 # Memoria del proyecto — musubi-app
 
+## Lote 1.0.0+16 a la prueba cerrada (30-Nov-2026)
+
+- Lleva SCRUM-130: la compra y la venta en tiempo real (`LiveApp`), la hoja sobre el teclado y el motivo al no poder eliminar la cuenta. Necesita la API `0.5.0-alpha.52`.
+- Va a `alpha` porque producción sigue esperando a Google (SCRUM-124). "Seguridad de los datos" no cambia.
+
 ## SCRUM-130 (30-Nov-2026): compra y venta en tiempo real, avisos con contexto y teclado
 
 - **Antes:** la compra y la venta no se actualizaban solas: el hub solo mandaba mensajes, acuerdos, "escribiendo…" y "leído", y además solo se conectaba al abrir `Mensajes`. Por eso, al aceptar o validar el pago, la otra persona tenía que salir y volver a entrar.
