@@ -1,5 +1,16 @@
 # Memoria del proyecto — musubi-app
 
+## SCRUM-129 (29-Nov-2026): pruebas de seguridad por pantalla y por endpoint
+
+- **`endpoint_security_test.dart` (139):** lee `musubi-api/docs/endpoints.md` (`--dart-define=MUSUBI_API_CATALOG`, lo pasa `run_integration_tests.ps1`) y, por cada fila que consume la app, agrupada por pantalla (`_screens`, por recurso), llama con el `dioProvider` real.
+  - Sin sesión: 401 `auth.unauthorized`.
+  - Administración con una cuenta normal: 403.
+  - Lo público no pide sesión.
+  - Los ids son de relleno: la autorización se decide antes de buscar el recurso.
+- **`screen_security_flow_test.dart` (7):** BOLA en Mis productos, Chat, Acuerdo con IA, Mis solicitudes y Calificar (403 o 404, nunca el recurso), y moderación en Vender y Se busca.
+- La integración pasa de 60 a 206 pruebas. El guard de cobertura sigue en 128 filas y 1 excepción.
+- **Errores a evitar:** en el catálogo, la columna "Consumidor" dice la pantalla (no el repositorio); el grupo sale del recurso (`/api/v1/<recurso>`). Un recurso nuevo sin entrada en `_screens` hace fallar la prueba a propósito.
+
 ## SCRUM-128 (29-Nov-2026): escaneo de seguridad en el CD
 
 - `release-play` corre Trivy `fs` sobre `pubspec.lock` antes de compilar: SBOM en CycloneDX (artefacto `sbom-musubi-app-<versión>`, 90 días) y compuerta con CRITICAL que tenga arreglo. Es la misma imagen de Trivy, fijada por digest, que usa musubi-api.
