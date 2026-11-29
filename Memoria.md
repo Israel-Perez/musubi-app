@@ -1,5 +1,12 @@
 # Memoria del proyecto — musubi-app
 
+## SCRUM-128 (29-Nov-2026): escaneo de seguridad en el CD
+
+- `release-play` corre Trivy `fs` sobre `pubspec.lock` antes de compilar: SBOM en CycloneDX (artefacto `sbom-musubi-app-<versión>`, 90 días) y compuerta con CRITICAL que tenga arreglo. Es la misma imagen de Trivy, fijada por digest, que usa musubi-api.
+- README al día: 129 endpoints consumidos y la moderación del texto con el filtro de palabras y Gemini.
+- El `release-play` de `1.0.0+15` falló porque Gradle no pudo descargar el plugin de Kotlin de Maven (error de red, igual que el `build-apk` del CI). Si vuelve a pasar: `gh run rerun`.
+- Fila `0.5.0-alpha.51` en `docs/versionado.md` (sección compartida).
+
 ## Lote 1.0.0+15 a la prueba cerrada (27-Nov-2026)
 
 - Lleva la ofuscación (SCRUM-125), la corrección de push (SCRUM-126) y el aviso y los términos enlazados a la landing (SCRUM-127). Va a `alpha` porque Google pidió 14 días más de prueba cerrada antes de producción (SCRUM-124).

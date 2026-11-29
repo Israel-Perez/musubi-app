@@ -70,6 +70,27 @@ jobs:
           flutter analyze --fatal-infos --fatal-warnings
           flutter test
 
+      # SCRUM-128 (DevSecOps en el CD): las dependencias que van en el AAB (pubspec.lock), antes de compilar.
+      # SBOM en CycloneDX como artefacto y compuerta: falla con vulnerabilidades CRITICAL que ya tienen arreglo.
+      # La misma imagen de Trivy, fijada por digest, que usa musubi-api.
+      - name: SBOM y Trivy (dependencias)
+        env:
+          TRIVY: aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
+        run: |
+          mkdir -p sbom
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/sbom:/out" -w /src "$TRIVY" \
+            fs --format cyclonedx --output /out/musubi-app.cdx.json --no-progress pubspec.lock
+          docker run --rm -v "$PWD:/src:ro" -w /src "$TRIVY" \
+            fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed --no-progress pubspec.lock
+          echo "SBOM: $(grep -o '"bom-ref"' sbom/musubi-app.cdx.json | wc -l) componentes" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-musubi-app-${{ steps.version.outputs.version }}
+          path: sbom/musubi-app.cdx.json
+          retention-days: 90
+          if-no-files-found: error
+
       # La URL de la API es publica (va en el APK); config/prod.example.json ya la trae.
       - name: Configuracion de produccion
         run: cp config/prod.example.json config/prod.json

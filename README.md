@@ -37,7 +37,7 @@ Cada módulo vive en `lib/features/<modulo>/` con sus capas `domain/`, `data/` y
 **Lo que hace la app con los datos:**
 
 - **Sesión:** se guarda en el almacén seguro (Keystore) y sigue viva al cerrar y volver a abrir la app. El logout revoca la sesión en la API (`POST /auth/logout`).
-- **Moderación:** las fotos y los textos inapropiados se rechazan en la API (AWS Rekognition y Comprehend) y la app muestra el motivo.
+- **Moderación:** las fotos y los textos inapropiados se rechazan en la API (fotos con AWS Rekognition; el texto público con un filtro de palabras y Gemini, y el chat solo con el filtro) y la app muestra el motivo.
 - **Permisos (en contexto):**
   - `CAMERA`: leer el QR de un apartado (ML Kit);
   - `POST_NOTIFICATIONS`: avisos push;
@@ -68,7 +68,7 @@ Cada módulo vive en `lib/features/<modulo>/` con sus capas `domain/`, `data/` y
 | Integración contra la API real (`test/integration/`) | 56 | `pwsh scripts/run_integration_tests.ps1` (levanta `../musubi-api`) |
 | **En un teléfono físico** (`integration_test/`) | 8 | `pwsh scripts/run_device_tests.ps1` (teléfono por USB; guía en [`integration_test/README.md`](integration_test/README.md)) |
 
-- **Integración:** la suite llama a cada uno de los 126 endpoints que la app consume. Lo exige `tool/check_integration_coverage.dart` en el CI, así que una llamada nueva sin prueba no entra.
+- **Integración:** la suite llama a cada uno de los 129 endpoints que la app consume (128 con prueba y 1 excepción documentada). Lo exige `tool/check_integration_coverage.dart` en el CI, así que una llamada nueva sin prueba no entra.
 - **Teléfono físico:** la suite corrió el 19-Nov-2026 en un Galaxy A54, 8/8. Recorre crear cuenta, sesión persistente, cerrar sesión, eliminar cuenta, buscar y chatear, apartar, publicar con foto y moderación.
 
 ## CI y CD
