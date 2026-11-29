@@ -34,6 +34,10 @@ abstract interface class ChatRepository {
   Future<void> markRead(String conversationId);
 }
 
+/// SCRUM-130: un pedido o un apartado mio cambio (`changed` de `/hubs/chat`).
+/// Solo trae el tipo y los ids: la app lo vuelve a pedir con su sesion.
+typedef LiveChange = ({String type, String id, String? conversationId});
+
 /// Mensajes que llegan en tiempo real (`messageCreated` de `/hubs/chat`).
 abstract interface class ChatRealtime {
   /// Cada mensaje nuevo de cualquiera de mis conversaciones (tambien los mios,
@@ -49,6 +53,10 @@ abstract interface class ChatRealtime {
 
   /// HU-65: alguien abrio una conversacion ("Leído").
   Stream<ReadSignal> get reads;
+
+  /// SCRUM-130: cada cambio de un pedido o un apartado mio (`changed`), para
+  /// que la pantalla se actualice sin que nadie recargue.
+  Stream<LiveChange> get changes;
 
   /// HU-65: avisa que estoy escribiendo en [conversationId] (sin respuesta;
   /// sin conexion no hace nada).

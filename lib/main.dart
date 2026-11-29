@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:musubi_app/app/musubi_app.dart';
+import 'package:musubi_app/app/live_app.dart';
 import 'package:musubi_app/core/config/app_config.dart';
 import 'package:musubi_app/core/observability/crash_reporter.dart';
 import 'package:musubi_app/core/session/session_controller.dart';
@@ -15,7 +15,7 @@ import 'package:musubi_app/core/session/token_store.dart';
 ///
 /// Firebase Crashlytics (SCRUM-108) se enciende aqui, solo en release; los
 /// avisos push (HU-31) los enciende `pushCoordinatorProvider`.
-/// Chat en tiempo real (HU-20): `chatConnectionProvider`, al abrir `Mensajes`.
+/// Tiempo real (HU-20, SCRUM-130): `LiveApp` lo enciende al iniciar sesion.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Falla rapido si la configuracion de compilacion es invalida (01-04).
@@ -65,7 +65,7 @@ Future<void> main() async {
         tokenStoreProvider.overrideWithValue(store),
         initialSessionTokensProvider.overrideWithValue(tokens),
       ],
-      child: const MusubiApp(),
+      child: const LiveApp(),
     ),
   );
 }

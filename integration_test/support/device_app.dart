@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:musubi_app/app/live_app.dart';
 import 'package:musubi_app/app/musubi_app.dart';
 import 'package:musubi_app/app/router.dart';
 import 'package:musubi_app/app/splash/brand_splash.dart';
@@ -59,7 +60,7 @@ class DeviceApp {
           appReviewProvider.overrideWithValue(FakeAppReview()),
           brandSplashEnabledProvider.overrideWithValue(false),
         ],
-        child: const MusubiApp(),
+        child: const LiveApp(),
       ),
     );
     final app = DeviceApp._(

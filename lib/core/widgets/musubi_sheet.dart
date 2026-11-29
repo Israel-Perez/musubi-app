@@ -63,44 +63,52 @@ class MusubiSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.musubi;
     final inset = MediaQuery.viewPaddingOf(context).bottom;
+    // SCRUM-130: con el teclado abierto la hoja sube por encima de el, asi se
+    // ve lo que se escribe ("Confirma tu contraseña").
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final padding = style.padding.copyWith(
       bottom: math.max(style.padding.bottom, inset),
     );
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height - 60,
-      ),
-      decoration: BoxDecoration(
-        color: c.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(style.radius)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x331C1C1E),
-            offset: Offset(0, -10),
-            blurRadius: 40,
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height - 60 - keyboard,
+        ),
+        decoration: BoxDecoration(
+          color: c.background,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(style.radius),
           ),
-        ],
-      ),
-      child: SingleChildScrollView(
-        padding: padding,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: style == MusubiSheetStyle.gate
-                      ? c.border
-                      : c.borderStrong,
-                  borderRadius: BorderRadius.circular(3),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x331C1C1E),
+              offset: Offset(0, -10),
+              blurRadius: 40,
+            ),
+          ],
+        ),
+        child: SingleChildScrollView(
+          padding: padding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: style == MusubiSheetStyle.gate
+                        ? c.border
+                        : c.borderStrong,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
-            ),
-            child,
-          ],
+              child,
+            ],
+          ),
         ),
       ),
     );

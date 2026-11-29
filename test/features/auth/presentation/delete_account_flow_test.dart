@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musubi_app/app/musubi_app.dart';
 import 'package:musubi_app/app/router.dart';
+import 'package:musubi_app/core/errors/api_failure.dart';
 import 'package:musubi_app/core/session/session_controller.dart';
 import 'package:musubi_app/features/auth/presentation/auth_providers.dart';
 import 'package:musubi_app/features/profile/presentation/privacy_screen.dart';
@@ -95,6 +96,28 @@ void main() {
       expect(find.text('Eliminar mi cuenta'), findsOneWidget);
     },
   );
+
+  testWidgets('con compras o ventas en curso dice por que y no elimina nada', (
+    tester,
+  ) async {
+    // SCRUM-130: la API responde 409 account.pending_processes con el motivo.
+    await open(tester);
+    account.deleteFailure = const ApiFailure(
+      code: 'account.pending_processes',
+      message:
+          'Todavía no puedes eliminar tu cuenta: tienes 1 venta en curso. '
+          'Primero termina o cancela lo que está en curso y vuelve a '
+          'intentarlo.',
+      status: 409,
+    );
+    await openSheet(tester);
+
+    await submit(tester, FakeAccountRepository.password);
+
+    expect(find.textContaining('1 venta en curso'), findsOneWidget);
+    expect(find.text('Confirma tu contraseña'), findsOneWidget);
+    expect(store.saved, isNotNull);
+  });
 
   testWidgets('sin contrasena no llama a la API', (tester) async {
     await open(tester);

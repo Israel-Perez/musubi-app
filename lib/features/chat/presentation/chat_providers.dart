@@ -50,8 +50,9 @@ final chatRealtimeProvider = Provider<ChatRealtime>((ref) {
   return realtime;
 });
 
-/// Enciende el tiempo real al abrir `Mensajes` o un chat y lo apaga al cerrar
-/// la sesion. Despues sigue conectado (la bandeja se actualiza sola).
+/// Enciende el tiempo real al iniciar sesion (lo vigila `MusubiApp`, SCRUM-130)
+/// y lo apaga al cerrarla: los mensajes, el acuerdo con IA y los cambios de los
+/// pedidos y apartados llegan sin recargar.
 final chatConnectionProvider = Provider<void>((ref) {
   final signedIn = ref.watch(
     sessionControllerProvider.select((s) => s is SignedIn),

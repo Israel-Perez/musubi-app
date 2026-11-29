@@ -20,10 +20,15 @@ class FakeAccountRepository implements AccountRepository {
     status: 400,
   );
 
+  /// SCRUM-130: el error con que responde la API (por ejemplo, procesos en
+  /// curso) aunque la contrasena sea correcta.
+  ApiFailure? deleteFailure;
+
   @override
   Future<void> deleteAccount(String password) async {
     attempts.add(password);
     if (password != FakeAccountRepository.password) throw _wrongPassword;
+    if (deleteFailure case final failure?) throw failure;
   }
 
   @override

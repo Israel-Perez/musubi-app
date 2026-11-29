@@ -1,5 +1,14 @@
 # Memoria del proyecto — musubi-app
 
+## SCRUM-130 (30-Nov-2026): compra y venta en tiempo real, avisos con contexto y teclado
+
+- **Antes:** la compra y la venta no se actualizaban solas: el hub solo mandaba mensajes, acuerdos, "escribiendo…" y "leído", y además solo se conectaba al abrir `Mensajes`. Por eso, al aceptar o validar el pago, la otra persona tenía que salir y volver a entrar.
+- **Ahora:** la API `0.5.0-alpha.52` manda `changed` `{ type, id, conversationId }` en cada cambio de pedido o apartado. `LiveApp` enciende el tiempo real al iniciar sesión y `orderLiveSyncProvider` invalida los proveedores del pedido y de los apartados.
+- **Decisión:** `LiveApp` vive en `main()` y no en `MusubiApp`, porque el tiempo real necesita `appConfigProvider` y 178 pruebas de pantallas montan `MusubiApp` sin él.
+- **Avisos:** el contexto ("Ana · Calculadora Casio") lo pone la API; la app no cambia.
+- **Eliminar cuenta:** con compras, ventas o apartados en curso, la API responde 409 `account.pending_processes` y la hoja muestra el motivo sin cerrar la sesión.
+- **Teclado:** `MusubiSheet` suma `viewInsets.bottom`, así "Confirma tu contraseña" sube con el teclado.
+
 ## SCRUM-129 (29-Nov-2026): pruebas de seguridad por pantalla y por endpoint
 
 - **`endpoint_security_test.dart` (139):** lee `musubi-api/docs/endpoints.md` (`--dart-define=MUSUBI_API_CATALOG`, lo pasa `run_integration_tests.ps1`) y, por cada fila que consume la app, agrupada por pantalla (`_screens`, por recurso), llama con el `dioProvider` real.
