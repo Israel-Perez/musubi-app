@@ -16,7 +16,7 @@
   - `pwsh scripts/critic-guardrails.ps1`
   - `pwsh scripts/run_integration_tests.ps1` (02-10: levanta `../musubi-api`, corre `test/integration` contra ella y el guard de cobertura)
   - `pwsh scripts/run_device_tests.ps1` (02-10: la suite de `integration_test/` en un teléfono físico por USB contra `../musubi-api`; guía en `integration_test/README.md`)
-- **CI (`ci-pr.yml`):** `analyze`, `test` (cobertura como artefacto), `integration` (contra musubi-api real: la rama del mismo nombre o `main`), `critic`, `gitleaks` (secretos en el historial, 02-10), `semgrep`; `build-apk` solo en push a `main`.
+- **CI (`ci-pr.yml`):** `analyze`, `test` (cobertura como artefacto), `integration` (contra musubi-api real: la rama del mismo nombre o `main`), `critic`, `gitleaks` (secretos en el historial, 02-10), `semgrep`, `dependencies` (Trivy sobre `pubspec.lock` con SBOM, SCRUM-128); `build-apk` solo en push a `main`.
 - **Flujo SDD por HU:** spec (`specs/mNN-<modulo>/HU-NN-<slug>/`, misma carpeta que en el back; skill `spec-first-writing`) → `slice-scaffolder` (Fase A) → implementación y pruebas (skill `vertical-slice`) → `security-reviewer` → `traceability-clerk` → PR que enlaza el PR del back.
 - **Ramas y PR:** `feature/SCRUM-NN-slug` / `fix/SCRUM-NN-slug`; un PR = una HU o un fix; título con la clave Jira; checklist de `.github/pull_request_template.md` obligatorio.
 - **Naming:** código en inglés; textos de la UI, documentos y specs en español.
@@ -149,7 +149,7 @@ Claves y estado: `specs/phase-01-foundation/01-04-config-reference/spec.md` + `c
 - Google Play en **prueba cerrada** desde el 09-Nov-2026. La versión vigente está en `docs/versionado.md` (hoy `1.0.0+15` en la prueba cerrada, la versión de la evaluación del 02-Dic-2026); la ficha y "Seguridad de los datos", en `docs/play/README.md`.
 - El workflow `release-play` (manual) hace esto:
   1. valida que la versión no exista;
-  2. corre las pruebas;
+  2. corre las pruebas y escanea las dependencias con Trivy (SBOM CycloneDX como artefacto; falla con CRITICAL, SCRUM-128);
   3. compila el AAB con el código Dart ofuscado y lo firma con la llave de subida (secreto de GitHub, se borra al terminar); los símbolos van a Crashlytics o se descartan (SCRUM-125);
   4. lo sube a la pista elegida;
   5. etiqueta `app-vX.Y.Z+N`.

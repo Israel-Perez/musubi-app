@@ -185,10 +185,11 @@ Musubi is a marketplace for students of Universidad Tecnologica de Tula-Tepeji. 
 **Qué hace:** se lanza a mano y solo desde `main`.
 1. Revisa que la etiqueta `app-v<version>` no exista.
 2. Corre `flutter analyze` y `flutter test`.
-3. Compila el AAB firmado con la llave de subida, con el código Dart **ofuscado** (`--obfuscate --split-debug-info`, SCRUM-125).
-4. Sube los símbolos de Dart a Crashlytics si existe `FIREBASE_CRASHLYTICS_SA_JSON`; si no, los descarta.
-5. Lo sube a la pista elegida con la API de Google Play.
-6. Crea la etiqueta.
+3. Escanea las dependencias (`pubspec.lock`) con Trivy: deja un SBOM en CycloneDX como artefacto y se detiene con una vulnerabilidad CRITICAL que tenga arreglo (SCRUM-128).
+4. Compila el AAB firmado con la llave de subida, con el código Dart **ofuscado** (`--obfuscate --split-debug-info`, SCRUM-125).
+5. Sube los símbolos de Dart a Crashlytics si existe `FIREBASE_CRASHLYTICS_SA_JSON`; si no, los descarta.
+6. Lo sube a la pista elegida con la API de Google Play.
+7. Crea la etiqueta.
 
 **Símbolos de la ofuscación (SCRUM-125):** con ellos se deshace la ofuscación y el repo es público, así que nunca se guardan como artefacto ni en un release. Sin el secreto, la versión sale igual, pero sus trazas en Crashlytics se ven ofuscadas. Las clases de Java/Kotlin las encoge R8 y Play usa el mapa que trae el AAB.
 

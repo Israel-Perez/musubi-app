@@ -137,6 +137,24 @@ jobs:
       - run: pip install semgrep==1.181.0
       - run: semgrep scan --config=auto --config=.semgrep/semgrep.yaml --error
 
+  dependencies:
+    # SCRUM-128: las dependencias de la app (pubspec.lock) con Trivy, los mismos comandos que release-play:
+    # SBOM en CycloneDX y falla con vulnerabilidades CRITICAL que ya tienen arreglo.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TRIVY: aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: SBOM y Trivy (dependencias)
+        run: |
+          mkdir -p sbom
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/sbom:/out" -w /src "$TRIVY" \
+            fs --format cyclonedx --output /out/musubi-app.cdx.json --no-progress pubspec.lock
+          docker run --rm -v "$PWD:/src:ro" -w /src "$TRIVY" \
+            fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed --no-progress pubspec.lock
+          echo "SBOM: $(grep -o '"bom-ref"' sbom/musubi-app.cdx.json | wc -l) componentes" >> "$GITHUB_STEP_SUMMARY"
+
   build-apk:
     # Solo en push a main (no en cada PR) para ahorrar minutos de Actions.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
