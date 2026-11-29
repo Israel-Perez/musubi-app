@@ -51,7 +51,8 @@ try {
         & flutter test $Tests --reporter expanded `
             ('--dart-define=MUSUBI_API_URL=http://localhost:{0}' -f $Port) `
             ('--dart-define=MUSUBI_API_LOG={0}' -f $log) `
-            ('--dart-define=MUSUBI_API_COVERAGE={0}' -f $coverage)
+            ('--dart-define=MUSUBI_API_COVERAGE={0}' -f $coverage) `
+            ('--dart-define=MUSUBI_API_CATALOG={0}' -f (Join-Path $ApiPath 'docs/endpoints.md'))
         $exit = $LASTEXITCODE
         if ($exit -eq 0 -and -not $SkipCoverage) {
             & dart run tool/check_integration_coverage.dart (Join-Path $ApiPath 'docs/endpoints.md') $coverage

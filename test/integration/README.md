@@ -36,4 +36,5 @@ Sin `MUSUBI_API_URL`, `flutter test` las salta, así que la suite normal no depe
 - Si la HU agrega una llamada a la API, agrega su flujo aquí con `liveUser()` y los proveedores reales. Si no, el guard falla en el CI.
 - Cada prueba crea sus propias cuentas (`liveUser()`), porque las pruebas corren en paralelo. Usa nombres de producto únicos si buscas por texto.
 - Solo `admin_flow_test.dart` usa `liveAdmin()`: la cuenta `admin` es una sola.
+- La seguridad de cada endpoint es automática: `endpoint_security_test.dart` lee el catálogo (`MUSUBI_API_CATALOG`) y prueba la sesión y el rol de cada fila. Si la HU agrega una pantalla con datos de una persona, suma su caso de "nadie toca lo ajeno" en `screen_security_flow_test.dart`. Si agrega un recurso nuevo (`/api/v1/<recurso>`), ponle su pantalla en `_screens`; si no, la prueba falla.
 - Si una fila de verdad no se puede llamar desde aquí, la excepción va en `waivers` de `tool/check_integration_coverage.dart`, con su motivo.

@@ -134,7 +134,7 @@ Claves y estado: `specs/phase-01-foundation/01-04-config-reference/spec.md` + `c
 - Unit (config, repositorios con `FakeHttpAdapter`, providers con `ProviderContainer.test`) + widget tests por estado de cada pantalla.
 - `test/flutter_test_config.dart` (HU-63): toda la suite usa el motor real de SQLite en memoria (`sqflite_common_ffi`); en la VM no hay plugin de Android.
 - `test/integration/` (02-10): flujos de cada grupo de pantallas con los proveedores reales contra musubi-api en Development (`LiveSession`, `liveUser()`, cuentas reales con el código del log). Se saltan sin `MUSUBI_API_URL`; los corre `scripts/run_integration_tests.ps1` y el job `integration`. Guía: `test/integration/README.md`.
-- `test/security/`: configuración de Android y seguridad de la sesión; los flujos de seguridad contra la API están en `test/integration/security_flow_test.dart`.
+- `test/security/`: configuración de Android y seguridad de la sesión. Contra la API real (SCRUM-129): `test/integration/endpoint_security_test.dart` prueba la sesión y el rol de **cada** fila del catálogo que consume la app, agrupada por pantalla, y `screen_security_flow_test.dart` y `security_flow_test.dart` prueban que nadie toca lo ajeno (BOLA) pantalla por pantalla.
 - `integration_test/` (02-10): la suite en un teléfono físico (`app_test.dart` + `flows/`, `DeviceApp`), con las pantallas reales contra musubi-api por `adb reverse`; la corre `scripts/run_device_tests.ps1`. Los mismos flujos corren en la VM en `test/integration/device_flows_test.dart` (CI), así un cambio de pantalla que la rompa falla en el PR.
 - Matriz completa: skill `testing-strategy`.
 
