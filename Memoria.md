@@ -1,5 +1,9 @@
 # Memoria del proyecto — musubi-app
 
+## TLS de punta a punta (30-Nov-2026, SCRUM-131)
+
+- Fila de la matriz (sección compartida) para la infra `0.3.8`: CloudFront llega al balanceador por HTTPS. La app no cambia (el pinning es con el certificado de CloudFront, que sigue igual).
+
 ## Lote 1.0.0+17 a la prueba cerrada (30-Nov-2026)
 
 - Lleva SCRUM-131: pinning, aviso de root y la verificación en dos pasos. Necesita la API `0.5.0-alpha.53` (desplegada; bloqueo, dos pasos y WAF probados en producción).
