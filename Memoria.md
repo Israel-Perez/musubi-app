@@ -1,5 +1,10 @@
 # Memoria del proyecto — musubi-app
 
+## Google Play para la evaluación (29-Nov-2026)
+
+- El docente es tester de la prueba cerrada y descarga la `1.0.0+16` desde Play el 02-Dic-2026. La usuaria la probó en el teléfono.
+- El plazo para producción es el 04-Dic-2026 (SCRUM-124): se promueve la versión vigente desde Play Console cuando Google habilite la pista.
+
 ## Lote 1.0.0+16 a la prueba cerrada (30-Nov-2026)
 
 - Lleva SCRUM-130: la compra y la venta en tiempo real (`LiveApp`), la hoja sobre el teclado y el motivo al no poder eliminar la cuenta. Necesita la API `0.5.0-alpha.52`.
