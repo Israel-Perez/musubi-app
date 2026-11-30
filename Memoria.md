@@ -1,5 +1,9 @@
 # Memoria del proyecto — musubi-app
 
+## HU-02 ampliada con SCRUM-131 (30-Nov-2026)
+
+- Sección "Ampliación SCRUM-131" (requisitos 7 a 9: bloqueo, segundo paso y el interruptor de Privacidad) en `spec.md`, `task.md` (T2) y `plan.md`, y las pruebas en `docs/trazabilidad.md`. La auditoría repetida la encontró faltante.
+
 ## Trazas buscables (30-Nov-2026, SCRUM-131)
 
 - Fila de la matriz (sección compartida) para infra `0.3.12` con la misma API `0.5.0-alpha.54`. La app no cambia.
