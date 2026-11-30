@@ -1,5 +1,9 @@
 # Memoria del proyecto — musubi-app
 
+## Trazas de la API (30-Nov-2026, SCRUM-131)
+
+- Fila de la matriz (sección compartida) para la API `0.5.0-alpha.54` con infra `0.3.11` (trazas con OpenTelemetry y X-Ray). La app no cambia.
+
 ## SonarCloud (30-Nov-2026, SCRUM-131)
 
 - Job `sonarcloud` en `ci-pr.yml` con `SonarSource/sonarqube-scan-action` v8.4.1 y la cobertura del job `test` (`coverage-lcov`). Configuración en `sonar-project.properties` (organización `israel-perez`, proyecto `Israel-Perez_musubi-app`).
