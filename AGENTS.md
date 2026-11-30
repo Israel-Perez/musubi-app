@@ -157,7 +157,7 @@ Claves y estado: `specs/phase-01-foundation/01-04-config-reference/spec.md` + `c
   5. etiqueta `app-vX.Y.Z+N`.
 - En local, la firma lee `android/key.properties` (ignorado).
 - Los lotes juntan varias HU antes de publicar.
-- La versión `1.0.0` es la que se evalúa el 02-Dic-2026: `release-play` con la pista `production`.
+- La versión `1.0.0` es la que se evalúa el 02-Dic-2026: el docente es tester y la descarga de la prueba cerrada. El plazo para pasarla a producción es el 04-Dic-2026 (SCRUM-124): cuando Google habilite la pista, se promueve la versión vigente desde Play Console (o `release-play` con la pista `production` si hace falta una versión nueva).
 
 ## 10. Reglas basadas en lecciones aprendidas
 
