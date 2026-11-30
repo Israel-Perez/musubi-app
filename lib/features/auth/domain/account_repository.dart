@@ -12,4 +12,11 @@ abstract interface class AccountRepository {
     required String current,
     required String next,
   });
+
+  /// Si mi cuenta usa la verificacion en dos pasos (SCRUM-131).
+  Future<bool> twoStepEnabled();
+
+  /// La enciende o la apaga con la contrasena actual; devuelve el estado
+  /// nuevo. `auth.wrong_password` si la contrasena no es correcta.
+  Future<bool> setTwoStep({required bool enabled, required String password});
 }

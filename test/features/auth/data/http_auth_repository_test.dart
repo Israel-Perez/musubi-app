@@ -4,6 +4,7 @@ import 'package:musubi_app/core/errors/api_failure.dart';
 import 'package:musubi_app/core/network/api_paths.dart';
 import 'package:musubi_app/core/session/session_tokens.dart';
 import 'package:musubi_app/features/auth/data/http_auth_repository.dart';
+import 'package:musubi_app/features/auth/domain/auth_models.dart';
 
 import '../../../helpers/fake_http_adapter.dart';
 
@@ -203,5 +204,57 @@ void main() {
       'code': '482173',
       'newPassword': 'nueva2026clave',
     });
+  });
+
+  test('login con dos pasos (SCRUM-131): 202 es TwoStepRequired', () {
+    serve({
+      'twoStepRequired': true,
+      'email': 'ana@uttt.edu.mx',
+      'resendAvailableAt': '2026-11-29T12:01:00Z',
+    }, status: 202);
+
+    expect(
+      () => repository.signIn(email: 'ana@uttt.edu.mx', password: 'musubi2026'),
+      throwsA(
+        isA<TwoStepRequired>()
+            .having((c) => c.email, 'email', 'ana@uttt.edu.mx')
+            .having(
+              (c) => c.resendAvailableAt,
+              'resendAvailableAt',
+              DateTime.utc(2026, 11, 29, 12, 1),
+            ),
+      ),
+    );
+  });
+
+  test('segundo paso (SCRUM-131): POST con correo y codigo, sesion', () async {
+    serve(sessionJson);
+
+    final session = await repository.confirmTwoStep(
+      email: ' ana@uttt.edu.mx ',
+      code: ' 482173 ',
+    );
+
+    expect(adapter.requests.single.path, ApiPaths.authLoginTwoStep);
+    expect(adapter.requests.single.data, {
+      'email': 'ana@uttt.edu.mx',
+      'code': '482173',
+    });
+    expect(session.tokens.refreshToken, 'r');
+  });
+
+  test('bloqueo por intentos (SCRUM-131) llega como ApiFailure', () {
+    serve({
+      'title': 'Por seguridad bloqueamos el inicio de sesión.',
+      'status': 429,
+      'code': 'auth.login_locked',
+    }, status: 429);
+
+    expect(
+      () => repository.signIn(email: 'ana@uttt.edu.mx', password: 'x'),
+      throwsA(
+        isA<ApiFailure>().having((f) => f.code, 'code', 'auth.login_locked'),
+      ),
+    );
   });
 }

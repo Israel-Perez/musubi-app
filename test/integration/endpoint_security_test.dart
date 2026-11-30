@@ -18,7 +18,7 @@ const _catalogPath = String.fromEnvironment('MUSUBI_API_CATALOG');
 const _screens = <String, String>{
   'ping': 'Arranque',
   'auth': 'Registro, inicio de sesión y contraseña',
-  'account': 'Ajustes → Eliminar mi cuenta',
+  'account': 'Ajustes → Privacidad (dos pasos y eliminar mi cuenta)',
   'profiles': 'Perfil, Perfil-vendedor y Ajustes',
   'careers': 'Ajustes → Datos personales',
   'categories': 'Vender y Filtrar',

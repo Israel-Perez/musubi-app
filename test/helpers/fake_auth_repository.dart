@@ -22,6 +22,10 @@ class FakeAuthRepository implements AuthRepository {
   final Set<String> registered = {};
   final Map<String, String> passwords = {activeEmail: activePassword};
   final Set<String> pending = {};
+
+  /// SCRUM-131: cuentas con la verificacion en dos pasos (el codigo es
+  /// [validCode]).
+  final Set<String> twoStep = {};
   final List<String> calls = [];
   ApiFailure? nextFailure;
 
@@ -115,6 +119,25 @@ class FakeAuthRepository implements AuthRepository {
         status: 401,
       );
     }
+    if (twoStep.contains(normalized)) {
+      throw TwoStepRequired(
+        email: normalized,
+        resendAvailableAt: now.add(const Duration(seconds: 60)),
+      );
+    }
+    return _session(normalized);
+  }
+
+  @override
+  Future<SignedInSession> confirmTwoStep({
+    required String email,
+    required String code,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    calls.add('twoStep:$normalized:$code');
+    final failure = _takeFailure();
+    if (failure != null) throw failure;
+    if (!twoStep.contains(normalized) || code != validCode) throw invalidCode;
     return _session(normalized);
   }
 

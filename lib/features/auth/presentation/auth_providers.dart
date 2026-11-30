@@ -15,6 +15,12 @@ final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => HttpAccountRepository(ref.watch(dioProvider)),
 );
 
+/// SCRUM-131: si mi cuenta usa la verificacion en dos pasos (`Privacidad`).
+final FutureProvider<bool> twoStepProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(accountRepositoryProvider).twoStepEnabled(),
+  retry: (_, _) => null,
+);
+
 /// Reloj de las pantallas (cuenta regresiva de "Reenviar codigo"); en
 /// pruebas se fija.
 final clockProvider = Provider<DateTime Function()>(

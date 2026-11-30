@@ -52,4 +52,29 @@ void main() {
       ),
     );
   });
+
+  test('dos pasos (SCRUM-131): GET lee el estado', () async {
+    serve(() => FakeHttpAdapter.json({'enabled': true}));
+
+    expect(await repository.twoStepEnabled(), isTrue);
+    expect(adapter.requests.single.method, 'GET');
+    expect(adapter.requests.single.path, ApiPaths.accountTwoStep);
+  });
+
+  test('dos pasos (SCRUM-131): PUT con el estado y la contrasena', () async {
+    serve(() => FakeHttpAdapter.json({'enabled': false}));
+
+    final enabled = await repository.setTwoStep(
+      enabled: false,
+      password: 'musubi2026',
+    );
+
+    expect(enabled, isFalse);
+    expect(adapter.requests.single.method, 'PUT');
+    expect(adapter.requests.single.path, ApiPaths.accountTwoStep);
+    expect(adapter.requests.single.data, {
+      'enabled': false,
+      'password': 'musubi2026',
+    });
+  });
 }

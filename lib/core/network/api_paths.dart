@@ -25,6 +25,10 @@ abstract final class ApiPaths {
   /// `POST /api/v1/auth/login` — fila "M-01" (spec `musubi-api:HU-02`).
   static const authLogin = '/api/v1/auth/login';
 
+  /// `POST /api/v1/auth/login/two-step` — fila "M-01" (SCRUM-131: segundo
+  /// paso del inicio de sesion).
+  static const authLoginTwoStep = '/api/v1/auth/login/two-step';
+
   /// `POST /api/v1/auth/refresh` — fila "M-01" (spec `musubi-api:HU-02`,
   /// contrato de 02-03).
   static const authRefresh = '/api/v1/auth/refresh';
@@ -74,6 +78,10 @@ abstract final class ApiPaths {
   /// `POST /api/v1/account/delete` — fila "M-01" (spec `musubi-api:HU-46`).
   /// Con sesion; pide la contrasena actual.
   static const accountDelete = '/api/v1/account/delete';
+
+  /// `GET` y `PUT /api/v1/account/two-step` — filas "M-01" (SCRUM-131:
+  /// verificacion en dos pasos de mi cuenta).
+  static const accountTwoStep = '/api/v1/account/two-step';
 
   /// `GET /api/v1/products/price-range` — fila "M-03"
   /// (spec `musubi-api:HU-06`).

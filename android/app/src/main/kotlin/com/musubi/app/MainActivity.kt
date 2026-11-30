@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract
+import java.io.File
 import com.google.android.play.core.review.ReviewManagerFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -32,6 +33,16 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 if (call.method == "openInbox") {
                     result.success(openInbox())
+                } else {
+                    result.notImplemented()
+                }
+            }
+        // SCRUM-131 (MASVS-RESILIENCE-1): senales de un telefono con root. La app
+        // avisa y no bloquea; no manda nada a ningun lado.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "musubi/integrity")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "isRooted") {
+                    result.success(isRooted())
                 } else {
                     result.notImplemented()
                 }
@@ -140,6 +151,26 @@ class MainActivity : FlutterActivity() {
         } catch (e: ActivityNotFoundException) {
             false
         }
+    }
+
+    private fun isRooted(): Boolean {
+        val tags = Build.TAGS
+        if (tags != null && tags.contains("test-keys")) return true
+        val paths = arrayOf(
+            "/system/app/Superuser.apk",
+            "/sbin/su",
+            "/system/bin/su",
+            "/system/xbin/su",
+            "/data/local/xbin/su",
+            "/data/local/bin/su",
+            "/system/sd/xbin/su",
+            "/system/bin/failsafe/su",
+            "/data/local/su",
+            "/su/bin/su",
+            "/sbin/.magisk",
+            "/data/adb/magisk",
+        )
+        return paths.any { File(it).exists() }
     }
 
     private fun openLandingPage(url: String): Boolean {

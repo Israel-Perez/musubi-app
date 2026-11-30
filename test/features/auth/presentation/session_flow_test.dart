@@ -111,6 +111,87 @@ void main() {
       expect(h.location, AppRoutes.profile);
     });
 
+    testWidgets('con dos pasos (SCRUM-131) pide el codigo y luego entra', (
+      tester,
+    ) async {
+      final h = Harness(tester);
+      h.repository.twoStep.add(FakeAuthRepository.activeEmail);
+      await h.open(AppRoutes.profile);
+
+      await h.signIn(
+        FakeAuthRepository.activeEmail,
+        FakeAuthRepository.activePassword,
+      );
+
+      expect(h.signedIn, isFalse);
+      expect(find.text('Revisa tu correo'), findsOneWidget);
+
+      await h.type('two-step-code', '111111');
+      expect(h.signedIn, isFalse);
+      expect(
+        find.text('El código no es válido o ya venció. Pide uno nuevo.'),
+        findsOneWidget,
+      );
+
+      await h.type('two-step-code', FakeAuthRepository.validCode);
+      await tester.pumpAndSettle();
+
+      expect(h.signedIn, isTrue);
+      expect(h.location, AppRoutes.profile);
+      expect(
+        h.repository.calls,
+        contains(
+          'twoStep:${FakeAuthRepository.activeEmail}:'
+          '${FakeAuthRepository.validCode}',
+        ),
+      );
+    });
+
+    testWidgets('dos pasos: "Reenviar codigo" vuelve a iniciar sesion', (
+      tester,
+    ) async {
+      final h = Harness(tester);
+      h.repository.twoStep.add(FakeAuthRepository.activeEmail);
+      await h.open(AppRoutes.signIn);
+      await h.signIn(
+        FakeAuthRepository.activeEmail,
+        FakeAuthRepository.activePassword,
+      );
+      expect(find.byKey(const Key('two-step-countdown')), findsOneWidget);
+
+      h.repository.now = h.repository.now.add(const Duration(seconds: 61));
+      await tester.pump(const Duration(seconds: 1));
+      await h.tapText('Reenviar código');
+
+      expect(
+        h.repository.calls.where((c) => c.startsWith('signIn:')),
+        hasLength(2),
+      );
+      expect(find.text('Te enviamos un código nuevo'), findsOneWidget);
+    });
+
+    testWidgets('bloqueo por intentos (SCRUM-131): muestra el aviso', (
+      tester,
+    ) async {
+      final h = Harness(tester);
+      await h.open(AppRoutes.signIn);
+      h.repository.nextFailure = const ApiFailure(
+        code: 'auth.login_locked',
+        message:
+            'Por seguridad bloqueamos el inicio de sesión de este correo '
+            'durante 15 minutos por demasiados intentos.',
+        status: 429,
+      );
+
+      await h.signIn(FakeAuthRepository.activeEmail, 'otra2026clave');
+
+      expect(
+        find.textContaining('bloqueamos el inicio de sesión'),
+        findsWidgets,
+      );
+      expect(h.signedIn, isFalse);
+    });
+
     testWidgets('credenciales incorrectas: aviso de la maqueta, sin sesion', (
       tester,
     ) async {

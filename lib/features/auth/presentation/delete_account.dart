@@ -92,9 +92,29 @@ class DeleteAccountButton extends ConsumerWidget {
 }
 
 /// Hoja "Confirma tu contraseña": se cierra con `true` cuando la API borro la
-/// cuenta.
+/// cuenta. Con [onConfirm] confirma otra accion con la contrasena actual
+/// (SCRUM-131: la verificacion en dos pasos).
 class ConfirmPasswordSheet extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({
+    super.key,
+    this.message =
+        'Por seguridad, escribe tu contraseña para eliminar tu cuenta.',
+    this.actionLabel = 'Eliminar mi cuenta',
+    this.loadingLabel = 'Eliminando…',
+    this.fieldKey = const Key('delete-account-password'),
+    this.submitKey = const Key('delete-account-submit'),
+    this.onConfirm,
+  });
+
+  final String message;
+  final String actionLabel;
+  final String loadingLabel;
+  final Key fieldKey;
+  final Key submitKey;
+
+  /// La accion con la contrasena; sin ella, elimina la cuenta. Lanza
+  /// `ApiFailure` (`auth.wrong_password`) y la hoja muestra el mensaje.
+  final Future<void> Function(WidgetRef ref, String password)? onConfirm;
 
   @override
   ConsumerState<ConfirmPasswordSheet> createState() =>
@@ -126,7 +146,11 @@ class _ConfirmPasswordSheetState extends ConsumerState<ConfirmPasswordSheet> {
       _error = null;
     });
     try {
-      await ref.read(accountRepositoryProvider).deleteAccount(_password.text);
+      if (widget.onConfirm case final confirm?) {
+        await confirm(ref, _password.text);
+      } else {
+        await ref.read(accountRepositoryProvider).deleteAccount(_password.text);
+      }
       if (mounted) Navigator.of(context).pop(true);
     } on ApiFailure catch (failure) {
       if (!mounted) return;
@@ -161,7 +185,7 @@ class _ConfirmPasswordSheetState extends ConsumerState<ConfirmPasswordSheet> {
         ),
         const SizedBox(height: 6),
         Text(
-          'Por seguridad, escribe tu contraseña para eliminar tu cuenta.',
+          widget.message,
           style: MusubiType.style(14.5, line: 21, color: c.textSecondary),
         ),
         const SizedBox(height: 18),
@@ -175,14 +199,14 @@ class _ConfirmPasswordSheetState extends ConsumerState<ConfirmPasswordSheet> {
           textInputAction: TextInputAction.done,
           enabled: !_deleting,
           onSubmitted: (_) => _delete(),
-          fieldKey: const Key('delete-account-password'),
+          fieldKey: widget.fieldKey,
         ),
         const SizedBox(height: 22),
         MusubiButton(
-          key: const Key('delete-account-submit'),
-          label: 'Eliminar mi cuenta',
+          key: widget.submitKey,
+          label: widget.actionLabel,
           loading: _deleting,
-          loadingLabel: 'Eliminando…',
+          loadingLabel: widget.loadingLabel,
           onPressed: _delete,
         ),
         const SizedBox(height: 4),
