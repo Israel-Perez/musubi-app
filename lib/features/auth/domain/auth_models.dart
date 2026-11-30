@@ -17,6 +17,33 @@ class Campus {
   int get hashCode => Object.hash(shortName, name);
 }
 
+/// SCRUM-131: la contrasena es correcta, pero la cuenta usa la verificacion en
+/// dos pasos y la API ya mando el codigo al correo (`202` de
+/// `POST /auth/login`). No es un error: la pantalla abre "Revisa tu correo".
+@immutable
+class TwoStepRequired implements Exception {
+  const new({required this.email, required this.resendAvailableAt});
+
+  final String email;
+  final DateTime resendAvailableAt;
+}
+
+/// Lo que necesita la pantalla del segundo paso. La contrasena solo vive en
+/// memoria mientras la pantalla esta abierta: "Reenviar codigo" vuelve a
+/// iniciar sesion con ella (la API manda un codigo por minuto como maximo).
+@immutable
+class TwoStepLogin {
+  const new({
+    required this.email,
+    required this.password,
+    required this.resendAvailableAt,
+  });
+
+  final String email;
+  final String password;
+  final DateTime resendAvailableAt;
+}
+
 /// Cuenta creada: falta verificar el correo (HU-03).
 @immutable
 class Registration {

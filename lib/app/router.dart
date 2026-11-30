@@ -13,6 +13,7 @@ import 'package:musubi_app/features/auth/presentation/forgot_password_screen.dar
 import 'package:musubi_app/features/auth/presentation/legal_screens.dart';
 import 'package:musubi_app/features/auth/presentation/sign_in_screen.dart';
 import 'package:musubi_app/features/auth/presentation/sign_up_screen.dart';
+import 'package:musubi_app/features/auth/presentation/two_step_screen.dart';
 import 'package:musubi_app/features/auth/presentation/verification_screen.dart';
 import 'package:musubi_app/features/auth/presentation/welcome_screen.dart';
 import 'package:musubi_app/features/chat/presentation/chat_controller.dart';
@@ -64,6 +65,7 @@ abstract final class AppRoutes {
   static const messages = '/mensajes';
   static const profile = '/perfil';
   static const signIn = '/iniciar-sesion';
+  static const twoStep = '/iniciar-sesion/codigo';
   static const signUp = '/registro';
   static const verification = '/registro/verificacion';
   static const welcome = '/bienvenida';
@@ -249,6 +251,7 @@ abstract final class AppRoutes {
   /// Solo para visitantes: con sesion se vuelve a Inicio.
   static const Set<String> visitorsOnly = {
     signIn,
+    twoStep,
     signUp,
     verification,
     forgotPassword,
@@ -585,6 +588,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SignInScreen(
           passwordChanged: state.extra is PasswordChanged
               ? state.extra! as PasswordChanged
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.twoStep,
+        builder: (context, state) => TwoStepScreen(
+          login: state.extra is TwoStepLogin
+              ? state.extra! as TwoStepLogin
               : null,
         ),
       ),

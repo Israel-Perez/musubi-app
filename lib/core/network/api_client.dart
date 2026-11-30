@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:musubi_app/core/config/app_config.dart';
+import 'package:musubi_app/core/network/amazon_trust.dart';
 import 'package:musubi_app/core/network/etag_cache.dart';
 import 'package:musubi_app/core/network/offline_cache.dart';
 import 'package:musubi_app/core/observability/crash_reporter.dart';
@@ -14,15 +16,24 @@ import 'package:musubi_app/core/storage/local_store.dart';
 const apiConnectTimeout = Duration(seconds: 5);
 const apiReceiveTimeout = Duration(seconds: 10);
 
-/// Crea un cliente HTTP de musubi-api sin interceptores.
-Dio createApiClient(AppConfig config) => Dio(
-  BaseOptions(
-    baseUrl: config.apiBaseUrl.toString(),
-    connectTimeout: apiConnectTimeout,
-    receiveTimeout: apiReceiveTimeout,
-    headers: const {'Accept': 'application/json'},
-  ),
-);
+/// Crea un cliente HTTP de musubi-api sin interceptores. Con HTTPS solo
+/// confia en las raices de Amazon (certificate pinning, SCRUM-131).
+Dio createApiClient(AppConfig config) {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: config.apiBaseUrl.toString(),
+      connectTimeout: apiConnectTimeout,
+      receiveTimeout: apiReceiveTimeout,
+      headers: const {'Accept': 'application/json'},
+    ),
+  );
+  if (AmazonTrust.appliesTo(config.apiBaseUrl)) {
+    dio.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: AmazonTrust.client,
+    );
+  }
+  return dio;
+}
 
 /// Renovacion de la sesion: `POST /api/v1/auth/refresh` (HU-02) con
 /// [publicDioProvider].

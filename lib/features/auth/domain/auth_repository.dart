@@ -29,9 +29,17 @@ abstract interface class AuthRepository {
 
   /// Inicia sesion. `auth.invalid_credentials` no dice si el correo existe;
   /// `auth.email_not_verified` llega solo con la contrasena correcta.
+  /// SCRUM-131: lanza [TwoStepRequired] si la cuenta usa la verificacion en
+  /// dos pasos, y `auth.login_locked` despues de 5 contrasenas equivocadas.
   Future<SignedInSession> signIn({
     required String email,
     required String password,
+  });
+
+  /// Segundo paso (SCRUM-131): el codigo que llego al correo abre la sesion.
+  Future<SignedInSession> confirmTwoStep({
+    required String email,
+    required String code,
   });
 
   /// Pide el codigo para recuperar la cuenta. Responde igual exista o no la

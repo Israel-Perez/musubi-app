@@ -60,10 +60,29 @@ class HttpAuthRepository implements AuthRepository {
   Future<SignedInSession> signIn({
     required String email,
     required String password,
-  }) async => _session(
-    await _post(ApiPaths.authLogin, {
+  }) async {
+    final body = await _post(ApiPaths.authLogin, {
       'email': email.trim(),
       'password': password,
+    });
+    // `202 TwoStepChallengeResponse` (SCRUM-131): falta el codigo del correo.
+    if (body['twoStepRequired'] == true) {
+      throw TwoStepRequired(
+        email: body['email'] as String,
+        resendAvailableAt: _date(body['resendAvailableAt']),
+      );
+    }
+    return _session(body);
+  }
+
+  @override
+  Future<SignedInSession> confirmTwoStep({
+    required String email,
+    required String code,
+  }) async => _session(
+    await _post(ApiPaths.authLoginTwoStep, {
+      'email': email.trim(),
+      'code': code.trim(),
     }),
   );
 

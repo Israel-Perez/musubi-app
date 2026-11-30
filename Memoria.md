@@ -1,5 +1,13 @@
 # Memoria del proyecto — musubi-app
 
+## SCRUM-131 (30-Nov-2026): seguridad de nivel fintech
+
+- **Pinning:** `AmazonTrust` (las 4 raíces de Amazon y Starfield Services G2). `SecurityContext()` empieza sin las raíces del sistema. En desarrollo (HTTP local) no aplica. Probado contra producción: la API pasa y `www.google.com` (otra autoridad) da `HandshakeException`.
+- **Root:** canal `musubi/integrity` sin paquete ni permisos; el aviso sale 2 s después de abrir, una vez, con `showMusubiSnack` de 8 s.
+- **Dos pasos:** el `202` de `/auth/login` es `TwoStepRequired` (no `ApiFailure`), así las llamadas existentes a `signIn` no cambian. "Reenviar código" vuelve a iniciar sesión con la contraseña (solo en memoria mientras la pantalla está abierta). `Privacidad` usa un `SingleChildScrollView`: con la sección "Seguridad", la lista perezosa dejaba "Eliminar mi cuenta" sin construir y las pruebas no lo encontraban.
+- **Errores a evitar:** `currentConfiguration.uri` no cambia con `context.push`: para revisar una pantalla empujada busca su texto.
+- Necesita la API `0.5.0-alpha.53` (sección compartida de `docs/versionado.md`). Sale a Google Play en el siguiente lote, con permiso.
+
 ## Google Play para la evaluación (29-Nov-2026)
 
 - El docente es tester de la prueba cerrada y descarga la `1.0.0+16` desde Play el 02-Dic-2026. La usuaria la probó en el teléfono.

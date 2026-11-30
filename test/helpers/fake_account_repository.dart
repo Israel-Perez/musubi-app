@@ -14,6 +14,9 @@ class FakeAccountRepository implements AccountRepository {
   /// Ultima contrasena nueva aceptada.
   String? newPassword;
 
+  /// SCRUM-131: la verificacion en dos pasos de la cuenta.
+  bool twoStep = false;
+
   static const _wrongPassword = ApiFailure(
     code: 'auth.wrong_password',
     message: 'La contraseña no es correcta.',
@@ -50,5 +53,18 @@ class FakeAccountRepository implements AccountRepository {
             campus: 'UTTT',
           ),
         );
+  }
+
+  @override
+  Future<bool> twoStepEnabled() async => twoStep;
+
+  @override
+  Future<bool> setTwoStep({
+    required bool enabled,
+    required String password,
+  }) async {
+    attempts.add(password);
+    if (password != FakeAccountRepository.password) throw _wrongPassword;
+    return twoStep = enabled;
   }
 }

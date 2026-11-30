@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:musubi_app/core/config/app_config.dart';
+import 'package:musubi_app/core/network/amazon_trust.dart';
 import 'package:musubi_app/core/network/api_client.dart';
 import 'package:musubi_app/core/network/api_paths.dart';
 import 'package:musubi_app/core/network/offline_cache.dart';
@@ -27,8 +29,16 @@ const _tokenMargin = Duration(minutes: 1);
 
 /// Tiempo real del chat: conectado mientras haya sesion. En pruebas, un fake.
 final chatRealtimeProvider = Provider<ChatRealtime>((ref) {
+  final apiBaseUrl = ref.watch(appConfigProvider).apiBaseUrl;
   final realtime = SignalRChatRealtime(
-    apiBaseUrl: ref.watch(appConfigProvider).apiBaseUrl,
+    apiBaseUrl: apiBaseUrl,
+    // SCRUM-131: el WebSocket tambien solo confia en las raices de Amazon.
+    connect: AmazonTrust.appliesTo(apiBaseUrl)
+        ? (uri) => WebSocket.connect(
+            uri.toString(),
+            customClient: AmazonTrust.client(),
+          )
+        : null,
     readToken: () async {
       final current = ref.read(sessionControllerProvider);
       if (current is! SignedIn) return null;

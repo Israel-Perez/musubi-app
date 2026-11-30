@@ -77,14 +77,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     setState(() => _submitting = true);
     final session = ref.read(sessionControllerProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
-    final returning =
-        AppRoutes.safeReturn(
-          GoRouterState.of(context)
-                  .uri
-                  .queryParameters[AppRoutes.returnParam] ??
-              ref.read(returnPathProvider),
-        ) !=
-        AppRoutes.home;
+    final returnTo =
+        GoRouterState.of(context).uri.queryParameters[AppRoutes.returnParam] ??
+        ref.read(returnPathProvider);
+    final returning = AppRoutes.safeReturn(returnTo) != AppRoutes.home;
     try {
       final signedIn = await ref
           .read(authRepositoryProvider)
@@ -98,6 +94,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ? 'Listo, ya entraste. Te regresamos a donde estabas.'
             : '¡Hola, ${signedIn.user.firstName}! Ya estás dentro de Musubi.',
         icon: returning ? MusubiIcons.undo2 : MusubiIcons.check,
+      );
+    } on TwoStepRequired catch (challenge) {
+      // SCRUM-131: la contrasena es correcta y el codigo va en camino.
+      if (!mounted) return;
+      // Con `?desde=`, la guardia regresa a donde estaba al abrir la sesion.
+      final next = Uri(
+        path: AppRoutes.twoStep,
+        queryParameters: returnTo == null
+            ? null
+            : {AppRoutes.returnParam: returnTo},
+      );
+      unawaited(
+        context.push(
+          next.toString(),
+          extra: TwoStepLogin(
+            email: challenge.email,
+            password: _password.text,
+            resendAvailableAt: challenge.resendAvailableAt,
+          ),
+        ),
       );
     } on ApiFailure catch (failure) {
       if (!mounted) return;
