@@ -1,5 +1,10 @@
 # Memoria del proyecto — musubi-app
 
+## SonarCloud (30-Nov-2026, SCRUM-131)
+
+- Job `sonarcloud` en `ci-pr.yml` con `SonarSource/sonarqube-scan-action` v8.4.1 y la cobertura del job `test` (`coverage-lcov`). Configuración en `sonar-project.properties` (organización `israel-perez`, proyecto `Israel-Perez_musubi-app`).
+- **Errores a evitar:** el token va en **Secrets**, nunca en Variables. Con "Automatic Analysis" encendido en SonarCloud, el análisis del CI falla.
+
 ## TLS de punta a punta (30-Nov-2026, SCRUM-131)
 
 - Fila de la matriz (sección compartida) para la infra `0.3.8`: CloudFront llega al balanceador por HTTPS. La app no cambia (el pinning es con el certificado de CloudFront, que sigue igual).
