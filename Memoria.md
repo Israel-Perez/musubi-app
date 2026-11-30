@@ -1,5 +1,10 @@
 # Memoria del proyecto — musubi-app
 
+## Lote 1.0.0+17 a la prueba cerrada (30-Nov-2026)
+
+- Lleva SCRUM-131: pinning, aviso de root y la verificación en dos pasos. Necesita la API `0.5.0-alpha.53` (desplegada; bloqueo, dos pasos y WAF probados en producción).
+- Va a `alpha` porque producción sigue esperando a Google (SCRUM-124). "Seguridad de los datos" no cambia.
+
 ## SCRUM-131 (30-Nov-2026): seguridad de nivel fintech
 
 - **Pinning:** `AmazonTrust` (las 4 raíces de Amazon y Starfield Services G2). `SecurityContext()` empieza sin las raíces del sistema. En desarrollo (HTTP local) no aplica. Probado contra producción: la API pasa y `www.google.com` (otra autoridad) da `HandshakeException`.
