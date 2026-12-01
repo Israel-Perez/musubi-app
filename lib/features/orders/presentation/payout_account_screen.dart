@@ -13,9 +13,11 @@ import 'package:musubi_app/core/widgets/feedback_views.dart';
 import 'package:musubi_app/core/widgets/musubi_button.dart';
 import 'package:musubi_app/core/widgets/musubi_icon.dart';
 import 'package:musubi_app/core/widgets/musubi_icons.dart';
+import 'package:musubi_app/core/widgets/musubi_sheet.dart';
 import 'package:musubi_app/core/widgets/musubi_snack.dart';
 import 'package:musubi_app/core/widgets/musubi_text_field.dart';
 import 'package:musubi_app/core/widgets/top_bar.dart';
+import 'package:musubi_app/features/auth/presentation/delete_account.dart';
 import 'package:musubi_app/features/orders/domain/payment_models.dart';
 import 'package:musubi_app/features/orders/presentation/order_providers.dart';
 import 'package:musubi_app/features/orders/presentation/transfer_screen.dart';
@@ -26,7 +28,9 @@ import 'package:musubi_app/features/profile/presentation/profile_screen.dart';
 /// la cuenta" (debe coincidir con el nombre verificado), "Banco" (se llena con
 /// los 3 primeros digitos de la CLABE) y "CLABE interbancaria". La API valida
 /// y la guarda cifrada; aqui nunca vuelve completa. Decision de la usuaria del
-/// 15-Nov-2026: sin el numero de tarjeta de la maqueta.
+/// 15-Nov-2026: sin el numero de tarjeta de la maqueta. SCRUM-132 (ASVS
+/// V3.7.1): "Guardar cuenta" pide la contrasena en [ConfirmPasswordSheet]; con
+/// una sesion robada nadie cambia a donde llegan los pagos.
 class PayoutAccountScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -39,7 +43,6 @@ class _PayoutAccountScreenState extends ConsumerState<PayoutAccountScreen> {
   final _holder = TextEditingController();
   final _clabe = TextEditingController();
   bool _filled = false;
-  bool _saving = false;
   String? _error;
 
   @override
@@ -60,32 +63,49 @@ class _PayoutAccountScreenState extends ConsumerState<PayoutAccountScreen> {
   Future<void> _save() async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
-    setState(() => _saving = true);
-    try {
-      await ref
-          .read(payoutRepositoryProvider)
-          .save(
-            holderName: _holder.text.trim(),
-            clabe: Clabe.digits(_clabe.text),
-          );
-      if (!mounted) return;
-      ref.invalidate(payoutStatusProvider);
-      showMusubiSnack(
-        messenger,
-        'Listo: te pueden pagar por transferencia.',
-        icon: MusubiIcons.circleCheck,
-      );
-      if (router.canPop()) {
-        router.pop();
-      } else {
-        router.go(AppRoutes.settings);
-      }
-    } on ApiFailure catch (failure) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = failure.message;
-      });
+    final holder = _holder.text.trim();
+    final clabe = Clabe.digits(_clabe.text);
+    // La contrasena equivocada se queda en la hoja; cualquier otro error (el
+    // titular, la CLABE) cierra la hoja y se muestra en el formulario.
+    ApiFailure? refused;
+    final confirmed = await showMusubiSheet<bool>(
+      context,
+      style: MusubiSheetStyle.screen,
+      builder: (_) => ConfirmPasswordSheet(
+        message:
+            'Por seguridad, escribe tu contraseña para guardar la cuenta '
+            'donde recibes tus pagos.',
+        actionLabel: 'Guardar cuenta',
+        loadingLabel: 'Guardando…',
+        fieldKey: const Key('payout-password'),
+        submitKey: const Key('payout-password-submit'),
+        onConfirm: (ref, password) async {
+          try {
+            await ref
+                .read(payoutRepositoryProvider)
+                .save(holderName: holder, clabe: clabe, password: password);
+          } on ApiFailure catch (failure) {
+            if (failure.code == 'auth.wrong_password') rethrow;
+            refused = failure;
+          }
+        },
+      ),
+    );
+    if (!mounted) return;
+    if (confirmed != true || refused != null) {
+      setState(() => _error = refused?.message);
+      return;
+    }
+    ref.invalidate(payoutStatusProvider);
+    showMusubiSnack(
+      messenger,
+      'Listo: te pueden pagar por transferencia.',
+      icon: MusubiIcons.circleCheck,
+    );
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(AppRoutes.settings);
     }
   }
 
@@ -150,8 +170,7 @@ class _PayoutAccountScreenState extends ConsumerState<PayoutAccountScreen> {
     final complete = digits.length == Clabe.length;
     final validClabe = complete && Clabe.isValid(digits);
     final holder = _holder.text.trim();
-    final ready =
-        status.available && validClabe && holder.length >= 3 && !_saving;
+    final ready = status.available && validClabe && holder.length >= 3;
     final bankName = digits.isEmpty
         ? (account?.bankName ?? 'Tu banco')
         : (typed?.name ?? 'Tu banco');
@@ -274,8 +293,6 @@ class _PayoutAccountScreenState extends ConsumerState<PayoutAccountScreen> {
             child: MusubiButton(
               key: const Key('payout-save'),
               label: 'Guardar cuenta',
-              loadingLabel: 'Guardando…',
-              loading: _saving,
               dimmed: !ready,
               onPressed: ready ? () => unawaited(_save()) : null,
             ),

@@ -246,10 +246,11 @@ class HttpPayoutRepository implements PayoutRepository {
   Future<PayoutAccount> save({
     required String holderName,
     required String clabe,
+    required String password,
   }) => HttpOrderRepository._guard(() async {
     final response = await _dio.put<Map<String, dynamic>>(
       ApiPaths.payoutAccount,
-      data: {'holderName': holderName, 'clabe': clabe},
+      data: {'holderName': holderName, 'clabe': clabe, 'password': password},
     );
     return _account(response.data ?? const {});
   });

@@ -27,6 +27,9 @@ class FakePayoutRepository implements PayoutRepository {
   /// Falla el siguiente "Guardar cuenta".
   ApiFailure? saveFailure;
 
+  /// La contrasena de la cuenta (SCRUM-132): con otra, `auth.wrong_password`.
+  String password = 'musubi2026';
+
   final List<(String, String)> saved = [];
   int removed = 0;
 
@@ -41,7 +44,15 @@ class FakePayoutRepository implements PayoutRepository {
   Future<PayoutAccount> save({
     required String holderName,
     required String clabe,
+    required String password,
   }) async {
+    if (password != this.password) {
+      throw const ApiFailure(
+        code: 'auth.wrong_password',
+        message: 'La contraseña no es correcta.',
+        status: 400,
+      );
+    }
     saved.add((holderName, clabe));
     final failure = saveFailure;
     if (failure != null) {

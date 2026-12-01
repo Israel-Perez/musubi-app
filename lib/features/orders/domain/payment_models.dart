@@ -117,10 +117,12 @@ abstract interface class PayoutRepository {
   /// Mi cuenta (enmascarada).
   Future<PayoutStatus> mine();
 
-  /// "Guardar cuenta": reemplaza la anterior.
+  /// "Guardar cuenta": reemplaza la anterior. Pide la contrasena actual
+  /// (SCRUM-132): con otra, `ApiFailure` `auth.wrong_password`.
   Future<PayoutAccount> save({
     required String holderName,
     required String clabe,
+    required String password,
   });
 
   /// "Quitar cuenta".

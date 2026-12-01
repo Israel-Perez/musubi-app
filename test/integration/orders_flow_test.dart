@@ -137,9 +137,25 @@ void main() {
         addTearDown(ana.dispose);
         final payouts = valeria.read(payoutRepositoryProvider);
         final banks = await payouts.banks();
+        // SCRUM-132: con otra contrasena la API no la guarda.
+        await expectLater(
+          payouts.save(
+            holderName: 'Valeria Integración',
+            clabe: _clabe,
+            password: 'otra2026clave',
+          ),
+          throwsA(
+            isA<ApiFailure>().having(
+              (f) => f.code,
+              'code',
+              'auth.wrong_password',
+            ),
+          ),
+        );
         final account = await payouts.save(
           holderName: 'Valeria Integración',
           clabe: _clabe,
+          password: livePassword,
         );
         final status = await payouts.mine();
         final product = await publishProduct(valeria, title: 'Tablet Samsung');
