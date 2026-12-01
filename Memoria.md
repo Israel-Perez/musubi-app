@@ -1,5 +1,11 @@
 # Memoria del proyecto — musubi-app
 
+## Nivel fintech (01-Dic-2026, SCRUM-132, app `1.0.0+18`)
+
+- "Guardar cuenta" (`Cuenta-pagos`) pide la contraseña con `ConfirmPasswordSheet`; la contraseña equivocada se queda en la hoja y los demás errores vuelven al formulario. La API `0.5.0-alpha.55` la exige: la `1.0.0+17` ya no puede guardar una CLABE.
+- La API exige el código del correo a los administradores: `liveAdmin()` usa la sesión de la verificación de la cuenta nueva (ya trae el rol) y, si la cuenta ya existía, hace el segundo paso con `liveCodeFor(after:)`.
+- Fila de la matriz (sección compartida) para API `0.5.0-alpha.55` y app `1.0.0+18`.
+
 ## HU-02 ampliada con SCRUM-131 (30-Nov-2026)
 
 - Sección "Ampliación SCRUM-131" (requisitos 7 a 9: bloqueo, segundo paso y el interruptor de Privacidad) en `spec.md`, `task.md` (T2) y `plan.md`, y las pruebas en `docs/trazabilidad.md`. La auditoría repetida la encontró faltante.

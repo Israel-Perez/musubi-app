@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:musubi_app/core/config/app_config.dart';
+import 'package:musubi_app/core/errors/api_failure.dart';
 import 'package:musubi_app/core/network/api_client.dart';
 import 'package:musubi_app/core/session/session_controller.dart';
 import 'package:musubi_app/core/storage/local_store.dart';
@@ -156,7 +157,8 @@ Future<LiveSession> liveUser({String? email, String name = liveName}) async {
 }
 
 /// El administrador del campus (lo crea la primera vez; despues inicia
-/// sesion).
+/// sesion). SCRUM-132: un administrador siempre inicia sesion con el codigo del
+/// correo; la verificacion de la cuenta nueva ya abre la sesion con el rol.
 Future<LiveSession> liveAdmin() async {
   final session = LiveSession._create();
   final auth = session.read(authRepositoryProvider);
@@ -173,12 +175,21 @@ Future<LiveSession> liveAdmin() async {
       email: liveAdminEmail,
       code: await liveCodeFor(liveAdminEmail),
     );
-  } on Exception {
-    // Ya existia (otra corrida contra la misma API): solo inicia sesion.
-    signedIn = await auth.signIn(email: liveAdminEmail, password: livePassword);
+  } on ApiFailure {
+    // Ya existia (otra corrida contra la misma API): contrasena y codigo.
+    final before = await liveCodeFor(liveAdminEmail);
+    try {
+      signedIn = await auth.signIn(
+        email: liveAdminEmail,
+        password: livePassword,
+      );
+    } on TwoStepRequired {
+      signedIn = await auth.confirmTwoStep(
+        email: liveAdminEmail,
+        code: await liveCodeFor(liveAdminEmail, after: before),
+      );
+    }
   }
-  // El rol se da al iniciar sesion (Admin:Emails): una sesion nueva lo trae.
-  signedIn = await auth.signIn(email: liveAdminEmail, password: livePassword);
   await session
       .read(sessionControllerProvider.notifier)
       .signIn(signedIn.tokens);

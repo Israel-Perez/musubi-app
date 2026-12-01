@@ -78,6 +78,15 @@ Filas de M-08 y "Cuenta para recibir pagos" de [`musubi-api/docs/endpoints.md`](
 - La maqueta usa la tarjeta de débito en `Pago-transferencia`; la app muestra la CLABE (decisión de la usuaria).
 - `Pedido-entrega` de la maqueta trae un mapa del campus; la app conserva la tarjeta del pedido con el punto de entrega (HU-44).
 
+## Ampliación SCRUM-132: la contraseña para guardar la CLABE (01-Dic-2026)
+
+- **Requisito:** "Guardar cuenta" en `Cuenta-pagos` abre la hoja "Confirma tu contraseña" ("Por seguridad, escribe tu contraseña para guardar la cuenta donde recibes tus pagos.") y manda la contraseña con la cuenta (musubi-api HU-55, OWASP ASVS V3.7.1).
+  - Con otra contraseña, la hoja muestra "La contraseña no es correcta." y no se guarda nada.
+  - Un error de la cuenta (titular, CLABE, banco) cierra la hoja y se muestra en el formulario, como antes.
+- **Diseño:** `PayoutRepository.save(..., password:)`; `PayoutAccountScreen._save` reutiliza `ConfirmPasswordSheet` (`fieldKey: payout-password`, `submitKey: payout-password-submit`).
+- **Tests:** `test/features/orders/payments_test.dart` ("el banco sale de la CLABE y se guarda a mi nombre" con la hoja, "con otra contrasena no se guarda y la hoja lo dice", el error de la API en el formulario y la petición con `password`) y `test/integration/orders_flow_test.dart` (contra la API real: otra contraseña es `auth.wrong_password`).
+- **Versión:** `1.0.0+18`, con la API `0.5.0-alpha.55` (la `1.0.0+17` ya no puede guardar una CLABE).
+
 ## Aprobación y Control de Cambios
 - **Estado:** 🚧 Borrador con evidencia
 - **Revisores:** Pendiente de designar (1 integrante distinto del autor)

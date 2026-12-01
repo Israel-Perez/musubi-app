@@ -291,9 +291,37 @@ void main() {
       expect(find.text('ANA SOFÍA RAMÍREZ'), findsOneWidget);
 
       await h.tap(find.byKey(const Key('payout-save')));
+      // SCRUM-132: primero la contrasena.
+      expect(find.text('Confirma tu contraseña'), findsOneWidget);
+      expect(h.payouts.saved, isEmpty);
+      await tester.enterText(
+        find.byKey(const Key('payout-password')),
+        'musubi2026',
+      );
+      await h.tap(find.byKey(const Key('payout-password-submit')));
 
       expect(h.payouts.saved, [('Ana Sofía Ramírez', _clabe)]);
       expect(h.payouts.account?.short, 'BBVA ···· 4829');
+    });
+
+    testWidgets('con otra contrasena no se guarda y la hoja lo dice '
+        '(SCRUM-132)', (tester) async {
+      final h = _Harness(tester);
+      await h.open(AppRoutes.settingsPayouts);
+      await tester.enterText(find.byKey(const Key('payout-clabe')), _clabe);
+      await tester.pump();
+
+      await h.tap(find.byKey(const Key('payout-save')));
+      await tester.enterText(
+        find.byKey(const Key('payout-password')),
+        'otra2026clave',
+      );
+      await h.tap(find.byKey(const Key('payout-password-submit')));
+
+      expect(find.text('La contraseña no es correcta.'), findsOneWidget);
+      expect(find.text('Confirma tu contraseña'), findsOneWidget);
+      expect(h.payouts.saved, isEmpty);
+      expect(h.payouts.account, isNull);
     });
 
     testWidgets('una CLABE con otro digito verificador no se puede guardar', (
@@ -333,6 +361,13 @@ void main() {
       await tester.pump();
 
       await h.tap(find.byKey(const Key('payout-save')));
+      await tester.enterText(
+        find.byKey(const Key('payout-password')),
+        'musubi2026',
+      );
+      await h.tap(find.byKey(const Key('payout-password-submit')));
+      // La hoja se cierra y el error de la CLABE queda en el formulario.
+      expect(find.text('Confirma tu contraseña'), findsNothing);
       expect(find.textContaining('El titular debe coincidir'), findsOneWidget);
 
       await h.tap(find.byKey(const Key('payout-remove')));
@@ -495,6 +530,7 @@ void main() {
         final saved = await repository.save(
           holderName: 'Ana Sofía Ramírez',
           clabe: _clabe,
+          password: 'musubi2026',
         );
 
         expect((status.available, status.account), (true, null));
@@ -503,6 +539,7 @@ void main() {
         expect(adapter.requests.last.data, {
           'holderName': 'Ana Sofía Ramírez',
           'clabe': _clabe,
+          'password': 'musubi2026',
         });
       },
     );
