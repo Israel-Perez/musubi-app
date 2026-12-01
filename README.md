@@ -1,6 +1,6 @@
 # musubi-app
 
-App Android de **MUSUBI**, la plataforma de compra-venta entre estudiantes de la UTTT. Está hecha con **Flutter** (Riverpod, go_router, dio), consume la API [`musubi-api`](https://github.com/Israel-Perez/musubi-api) y se publica en **Google Play** (prueba cerrada).
+App Android de **MUSUBI**, la plataforma de compra-venta entre estudiantes de la UTTT. Está hecha con **Flutter** (Riverpod, go_router, dio), consume la API [`musubi-api`](https://github.com/Israel-Perez/musubi-api) y se publica en **Google Play** (prueba cerrada, versión `1.0.0+18`).
 
 Se desarrolla con **Spec Driven Development (SDD)** y DevSecOps. Cada cambio nace de una spec en `specs/` (plantilla `specs/_template.md`) y se verifica con pruebas y guardarraíles en el CI. Las reglas no negociables están en `.specify/memory/constitution.md`.
 
@@ -11,6 +11,7 @@ Se desarrolla con **Spec Driven Development (SDD)** y DevSecOps. Cada cambio nac
 | Maqueta (la app es igual, 60 pantallas) | [`docs/maqueta/`](docs/maqueta/README.md) |
 | Historias de usuario ↔ specs ↔ pruebas | [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | Versiones y Google Play | [`docs/versionado.md`](docs/versionado.md), [`docs/play/`](docs/play/README.md) |
+| Matriz de controles de seguridad (MASVS 2, ASVS L2) | [`musubi-api/docs/seguridad/matriz-controles.md`](https://github.com/Israel-Perez/musubi-api/blob/main/docs/seguridad/matriz-controles.md) |
 | Backlog | Jira (proyecto `SCRUM`) y Confluence |
 
 ## Qué hace
@@ -19,18 +20,18 @@ Cada módulo vive en `lib/features/<modulo>/` con sus capas `domain/`, `data/` y
 
 | Módulo | Pantallas |
 |---|---|
-| `auth` | Crear cuenta con correo institucional y código, iniciar sesión, recuperar contraseña, eliminar la cuenta |
+| `auth` | Crear cuenta con correo institucional y código, iniciar sesión (con el código del correo si se usa la verificación en dos pasos), recuperar contraseña, eliminar la cuenta |
 | `marketplace` | Inicio (recomendados, populares, recientes), buscar y filtrar, producto, favoritos, búsquedas guardadas, comparar y "Avísame" |
 | `listings` | Vender con fotos en 4 pasos, Mis productos (editar, pausar, piezas, vendido) |
 | `purchase_requests` | "Se busca": publicar una necesidad, ofertas, coincidencias |
 | `chat` | Mensajes en tiempo real (SignalR sobre WebSocket) |
 | `genai` | Acuerdo de entrega con IA (Gemini) |
-| `orders` | Pedido, pago en efectivo o por transferencia, entrega ("Agregar al calendario" y "Ya llegué"), apartar 24 h con QR, cuenta para recibir pagos |
+| `orders` | Pedido, pago en efectivo o por transferencia, entrega ("Agregar al calendario" y "Ya llegué"), apartar 24 h con QR, cuenta para recibir pagos (guardarla pide la contraseña) |
 | `reputation` | Calificar, reportar y bloquear |
 | `notifications` | Avisos y push (Firebase Cloud Messaging) |
 | `recommendations` | "Recomendado para ti", "Ver parecidos" y el precio sugerido (ML en la API) |
 | `seller_support` | "Llevan tiempo sin venderse", quiénes la buscan, ideas con IA |
-| `profile` | Perfil, privacidad, intereses, tema, insignias de confianza |
+| `profile` | Perfil, privacidad y seguridad (verificación en dos pasos), intereses, tema, insignias de confianza |
 | `admin` | Moderación de reportes y cuentas, categorías (solo el rol `admin`) |
 | `status` | Estado de la API (`GET /api/v1/ping`) |
 
@@ -39,13 +40,15 @@ Cada módulo vive en `lib/features/<modulo>/` con sus capas `domain/`, `data/` y
 - **Sesión:** se guarda en el almacén seguro (Keystore) y sigue viva al cerrar y volver a abrir la app. El logout revoca la sesión en la API (`POST /auth/logout`).
 - **Moderación:** las fotos y los textos inapropiados se rechazan en la API (fotos con AWS Rekognition; el texto público con un filtro de palabras y Gemini, y el chat solo con el filtro) y la app muestra el motivo.
 - **Permisos (en contexto):**
-  - `CAMERA`: leer el QR de un apartado (ML Kit);
+  - `CAMERA`: leer el QR de un apartado (ML Kit) y tomar fotos;
   - `POST_NOTIFICATIONS`: avisos push;
   - `INTERNET`.
 - Las fotos usan el selector del sistema, sin permiso de almacenamiento.
 - **Sin conexión (SQLite):** `Inicio`, `Mensajes`, "Mis pedidos" y "Mis productos" abren al instante con lo último que se cargó y se actualizan al llegar lo nuevo. Sin red se ve lo guardado con el aviso "Sin conexión", y un mensaje escrito sin red queda "Por enviar" y sale solo al volver. Al cerrar sesión se borra todo.
 
 ## Seguridad (OWASP MASVS)
+
+Cumple OWASP MASVS 2 nivel L2; cada control tiene su evidencia en la [matriz de controles](https://github.com/Israel-Perez/musubi-api/blob/main/docs/seguridad/matriz-controles.md) (sección 7 y "Nivel fintech").
 
 - **Almacenamiento:**
   - los tokens van solo en el almacén seguro, y una prueba exige que solo los archivos de sesión los toquen;
@@ -55,20 +58,27 @@ Cada módulo vive en `lib/features/<modulo>/` con sus capas `domain/`, `data/` y
 - **Red:**
   - HTTPS fuera de dev (se valida al arrancar);
   - release sin tráfico en claro;
+  - certificate pinning: Dio y el WebSocket del chat solo confían en las raíces de Amazon Trust Services, así un proxy con un certificado instalado no puede leer el tráfico;
   - el token solo viaja al esquema, host y puerto de la API.
+- **Autenticación:**
+  - verificación en dos pasos opcional (Privacidad → Seguridad), con el código que llega al correo; la API la exige a los administradores y bloquea el correo tras 5 contraseñas equivocadas;
+  - guardar la cuenta para recibir pagos, eliminar la cuenta y cambiar la verificación en dos pasos piden la contraseña.
 - **Sesión:** refresh automático y una sola renovación ante varios 401. Si la API da la sesión por terminada (logout, suspensión), la app la cierra.
-- **Código:** análisis estricto (very_good_analysis), Semgrep, critic y Dependabot.
+- **Resiliencia:** el AAB de Play lleva el código Dart ofuscado y R8; con root, la app avisa al abrirse.
+- **Código:** análisis estricto (very_good_analysis), Semgrep, SonarCloud, gitleaks, Trivy sobre las dependencias, critic y Dependabot.
 
 ## Pruebas
 
 | Suite | Pruebas | Cómo se corre |
 |---|---|---|
-| Unitarias y de widget (`test/`) | 915 | `flutter test` |
-| Seguridad | 166: 16 en `test/security/` (sesión, tokens y manifiesto) y 150 contra la API real (`endpoint_security_test` 139, `screen_security_flow_test` 7 y `security_flow_test` 4) | Las primeras con `flutter test`; las demás, con el script de integración |
-| Integración contra la API real (`test/integration/`) | 206 (incluye las 150 de seguridad) | `pwsh scripts/run_integration_tests.ps1` (levanta `../musubi-api`) |
+| Unitarias y de widget (`test/`) | 923 | `flutter test` |
+| Seguridad | 173: 16 en `test/security/` (sesión, tokens y manifiesto) y 157 contra la API real (`endpoint_security_test` 142, `screen_security_flow_test` 7, `security_flow_test` 4, `tls_pinning_test` 2 y `two_step_flow_test` 2) | Las primeras con `flutter test`; las demás, con el script de integración |
+| Integración contra la API real (`test/integration/`) | 213 (incluye las 157 de seguridad) | `pwsh scripts/run_integration_tests.ps1` (levanta `../musubi-api`) |
 | **En un teléfono físico** (`integration_test/`) | 8 | `pwsh scripts/run_device_tests.ps1` (teléfono por USB; guía en [`integration_test/README.md`](integration_test/README.md)) |
 
-- **Integración:** la suite llama a cada uno de los 129 endpoints que la app consume (128 con prueba y 1 excepción documentada). Lo exige `tool/check_integration_coverage.dart` en el CI, así que una llamada nueva sin prueba no entra.
+Conteos al 01-Dic-2026 (app `1.0.0+18` con la API `0.5.0-alpha.55`), todos en verde.
+
+- **Integración:** la suite llama a cada uno de los 132 endpoints que la app consume (131 con prueba y 1 excepción documentada). Lo exige `tool/check_integration_coverage.dart` en el CI, así que una llamada nueva sin prueba no entra.
 - **Seguridad por endpoint (SCRUM-129):** `endpoint_security_test.dart` recorre cada fila del catálogo que consume la app, agrupada por pantalla, con el cliente real de la app: sin sesión, 401; lo de administración con una cuenta normal, 403; lo público no pide sesión. Una ruta nueva queda cubierta sola.
 - **Seguridad por pantalla (SCRUM-129):** `screen_security_flow_test.dart` comprueba que nadie toca lo ajeno (BOLA) en Mis productos, Chat, Acuerdo con IA, Mis solicitudes y Calificar, y que lo inapropiado no se publica en Vender ni en Se busca. Los pedidos y apartados ajenos los cubre `security_flow_test.dart`.
 - **Teléfono físico:** la suite corrió el 19-Nov-2026 en un Galaxy A54, 8/8. Recorre crear cuenta, sesión persistente, cerrar sesión, eliminar cuenta, buscar y chatear, apartar, publicar con foto y moderación.
@@ -83,13 +93,15 @@ Cada módulo vive en `lib/features/<modulo>/` con sus capas `domain/`, `data/` y
 | `critic` | Sin secretos, sin `http://` en `lib/`, sin `TODO`, sin `catch` que trague errores |
 | `gitleaks` | Secretos en el historial completo de Git (gitleaks 8.30.1, binario verificado) |
 | `semgrep` | SAST (`--config=auto` + reglas propias) |
+| `dependencies` | **Trivy** sobre `pubspec.lock`, con SBOM |
+| `sonarcloud` | **SonarCloud** con la cobertura de `flutter test` (proyecto `Israel-Perez_musubi-app`) |
 | `build-apk` | APK de debug (solo en push a `main`) |
 
 **Publicación (`release-play`, manual):**
 
 1. Valida que la versión no exista.
-2. Corre las pruebas.
-3. Compila el AAB de producción y lo firma con la llave de subida (secreto de GitHub).
+2. Corre las pruebas y escanea las dependencias con **Trivy** (SBOM CycloneDX; falla con CRITICAL).
+3. Compila el AAB de producción con el código Dart ofuscado y lo firma con la llave de subida (secreto de GitHub). Los símbolos van a Crashlytics, nunca al repo.
 4. Lo sube a la pista elegida de Google Play.
 5. Etiqueta `app-vX.Y.Z+N` y borra la llave.
 

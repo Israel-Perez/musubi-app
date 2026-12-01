@@ -1,5 +1,9 @@
 # Memoria del proyecto — musubi-app
 
+## README al día (01-Dic-2026, SCRUM-132)
+
+- README actualizado con lo que hay hoy: seguridad (dos pasos, bloqueo, re-autenticación, WAF, TLS de punta a punta, pinning), observabilidad (X-Ray), respaldos, SonarCloud y los conteos de pruebas al 01-Dic-2026. Los conteos de la app contra la API salen de correr cada archivo con `run_integration_tests.ps1 -Tests <archivo> -SkipCoverage`.
+
 ## Nivel fintech (01-Dic-2026, SCRUM-132, app `1.0.0+18`)
 
 - "Guardar cuenta" (`Cuenta-pagos`) pide la contraseña con `ConfirmPasswordSheet`; la contraseña equivocada se queda en la hoja y los demás errores vuelven al formulario. La API `0.5.0-alpha.55` la exige: la `1.0.0+17` ya no puede guardar una CLABE.
