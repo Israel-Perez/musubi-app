@@ -40,7 +40,7 @@ dev_dependencies:
     sdk: flutter
   # HU-63: el SQLite real en las pruebas de la VM (sin telefono), mismo autor que sqflite.
   sqflite_common_ffi: ^2.4.7
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true
